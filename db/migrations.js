@@ -110,6 +110,44 @@ export const MIGRATIONS = [
         ) ENGINE=InnoDB
       `);
     }
+  },
+
+  {
+    v: 3,
+    name: 'Tellimuse vaikeolek ja piletite CASCADE',
+
+    async up(conn) {
+      await conn.query(`
+        ALTER TABLE orders
+        ALTER COLUMN state SET DEFAULT 'pending'
+      `);
+
+      const [keys] = await conn.execute(`
+        SELECT CONSTRAINT_NAME AS fk_name
+        FROM information_schema.KEY_COLUMN_USAGE
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'ticket'
+          AND COLUMN_NAME = 'order_id'
+          AND REFERENCED_TABLE_NAME = 'orders'
+      `);
+
+      for (const key of keys) {
+        const name = key.fk_name.replace(/`/g, '``');
+
+        await conn.query(`
+          ALTER TABLE ticket
+          DROP FOREIGN KEY \`${name}\`
+        `);
+      }
+
+      await conn.query(`
+        ALTER TABLE ticket
+        ADD CONSTRAINT fk_ticket_order
+          FOREIGN KEY (order_id)
+          REFERENCES orders(id)
+          ON DELETE CASCADE
+      `);
+    }
   }
 ];
 
