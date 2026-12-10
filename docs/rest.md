@@ -1,5 +1,3 @@
-
-
 \# Ülesanne 2 - REST-i kuju
 
 
@@ -26,7 +24,249 @@ puudub väli note, siis see kaob.
 
 
 
-PATCH muudab ainult saadetud välju. Ülejäänud
+PATCH muudab ainult saadetud välj
+
+import {
+
+&#x20; readPage,
+
+&#x20; PAGE\_DEFAULT,
+
+&#x20; PAGE\_MAX
+
+} from './read-page.js';
+
+
+
+import { apply } from './plan-apply.js';
+
+
+
+// Õpetaja antud funktsioonid ekspordime edasi.
+
+export {
+
+&#x20; readPage,
+
+&#x20; PAGE\_DEFAULT,
+
+&#x20; PAGE\_MAX,
+
+&#x20; apply
+
+};
+
+
+
+// Lubatud sortimisväljad.
+
+// free on arvutatud väli: seats - sold.
+
+export const SORTABLE = \[
+
+&#x20; 'id',
+
+&#x20; 'name',
+
+&#x20; 'venue',
+
+&#x20; 'start',
+
+&#x20; 'price',
+
+&#x20; 'free'
+
+];
+
+
+
+// Lubatud filtrid.
+
+export const FILTERABLE = \[
+
+&#x20; 'venue',
+
+&#x20; 'min\_price',
+
+&#x20; 'max\_price',
+
+&#x20; 'free\_at\_least'
+
+];
+
+
+
+// Loeb sortimise ainult lubatud väärtuste hulgast.
+
+// Miinusmärgiga sortimine on kahanev.
+
+export function readSort(sort) {
+
+&#x20; if (sort === undefined || sort === null || sort === '') {
+
+&#x20;   return { field: 'start', dir: 1 };
+
+&#x20; }
+
+
+
+&#x20; const value = String(sort);
+
+&#x20; const descending = value.startsWith('-');
+
+&#x20; const field = descending ? value.slice(1) : value;
+
+
+
+&#x20; if (!SORTABLE.includes(field)) {
+
+&#x20;   const error = new Error('Vigane sortimisväli.');
+
+&#x20;   error.fields = {
+
+&#x20;     sort: `lubatud: ${SORTABLE.join(', ')}`
+
+&#x20;   };
+
+&#x20;   throw error;
+
+&#x20; }
+
+
+
+&#x20; return {
+
+&#x20;   field,
+
+&#x20;   dir: descending ? -1 : 1
+
+&#x20; };
+
+}
+
+
+
+// Loeb ja kontrollib filtrid.
+
+// Vigast numbrit ei tohi vaikselt ignoreerida,
+
+// sest see muudaks päringu tulemust.
+
+export function readFilters(query = {}) {
+
+&#x20; const filters = {};
+
+
+
+&#x20; if (
+
+&#x20;   query.venue !== undefined \&\&
+
+&#x20;   query.venue !== null \&\&
+
+&#x20;   String(query.venue).trim() !== ''
+
+&#x20; ) {
+
+&#x20;   filters.venue = String(query.venue);
+
+&#x20; }
+
+
+
+&#x20; for (const field of \[
+
+&#x20;   'min\_price',
+
+&#x20;   'max\_price',
+
+&#x20;   'free\_at\_least'
+
+&#x20; ]) {
+
+&#x20;   const raw = query\[field];
+
+
+
+&#x20;   if (raw === undefined || raw === null || raw === '') {
+
+&#x20;     continue;
+
+&#x20;   }
+
+
+
+&#x20;   const value = Number(raw);
+
+
+
+&#x20;   if (!Number.isFinite(value) || value < 0) {
+
+&#x20;     const error = new Error('Vigane filtri väärtus.');
+
+&#x20;     error.fields = {
+
+&#x20;       \[field]: 'peab olema mittenegatiivne arv'
+
+&#x20;     };
+
+&#x20;     throw error;
+
+&#x20;   }
+
+
+
+&#x20;   filters\[field] = value;
+
+&#x20; }
+
+
+
+&#x20; return filters;
+
+}
+
+
+
+// Plaan kirjeldab päringut, mitte andmebaasi.
+
+// Sama plaani saab hiljem kasutada SQL-iga.
+
+export function createPlan(query = {}) {
+
+&#x20; const page = readPage(query);
+
+
+
+&#x20; const search =
+
+&#x20;   typeof query.search === 'string'
+
+&#x20;     ? query.search.trim()
+
+&#x20;     : '';
+
+
+
+&#x20; return {
+
+&#x20;   search,
+
+&#x20;   filters: readFilters(query),
+
+&#x20;   sort: readSort(query.sort),
+
+&#x20;   page: page.page,
+
+&#x20;   per: page.per,
+
+&#x20;   offset: page.offset
+
+&#x20; };
+
+}
+
+u. Ülejäänud
 
 väljad jäävad alles.
 
@@ -237,6 +477,4 @@ PUT asendab ressursi, PATCH muudab ainult osa.
 405 vastus sisaldab Allow-päist ning korduvate
 
 ostude vältimiseks kasutatakse idempotentsusvõtit.
-
-
 
