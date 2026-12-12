@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "bootstrap": "^5.3.8",
+    "firebase-tools": "^15.39.0",
     "sass": "^1.105.2"
   },
   "dependencies": {
