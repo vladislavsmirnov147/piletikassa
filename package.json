@@ -7,9 +7,11 @@
     "audit": "npm audit"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "bootstrap": "^5.3.8",
     "firebase-tools": "^15.39.0",
-    "sass": "^1.105.2"
+    "sass": "^1.105.2",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
