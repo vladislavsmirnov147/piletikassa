@@ -1,23 +1,19 @@
-// C09 — ETTE ANTUD seadete lugeja. Seda faili sa ei kirjuta.
+// C14 Ex3 — ETTE ANTUD seadete lugeja. Seda faili sa ei kirjuta.
 //
-// ★ MIKS SEE SINULE ANTAKSE. Sama funktsiooni kirjutasid sa juba C06 Ex2-s
-//   ja tema õpetus — „puuduv seade KUKUTAB käivituse, mitte esimese
-//   päringu“ — on seal juba õpitud. Teist korda sama filtri kirjutamine ei
-//   lisa midagi; siin on töö ÜHENDUSTE KOGUM.
+// ★ MIKS SEE SINULE ANTAKSE. Sama funktsiooni kirjutasid sa C06 Ex2-s ja
+//   õpetus — „puuduv seade KUKUTAB KÄIVITUSE, mitte esimese päringu“ —
+//   on seal juba õpitud. Siin on ta ÜLDISTATUD: nõutud võtmete loend tuleb
+//   väljast, sest PaaS-il ei ole ühte kindlat komplekti — iga pesa ja iga
+//   keskkond nõuab oma.
 //
-// ★ KÄIVITUSEL, MITTE HILJEM. Puuduv seade avastatakse muidu alles
-//   tootmises, kolm tundi pärast juurutamist — ja siis on ta juba
-//   kasutaja probleem, mitte sinu oma.
+// ★ SINU TÖÖ on TEMA PEALT MÕÕTA: käivita rakendus poole seadistusega ja
+//   vaata, MIS HETKEL viga tuleb. Rakendus, mis stardib poolikuna, avastab
+//   vea kasutaja peal.
 
-export function readSettings(env = process.env) {
-  const missing = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME']
-    .filter((n) => !env[n]);
-  if (missing.length) throw new Error(`Puuduvad keskkonnamuutujad: ${missing.join(', ')}`);
-  return {
-    host: env.DB_HOST,
-    port: Number(env.DB_PORT ?? 3306),
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
-    database: env.DB_NAME,
-  };
+export function readSettings(env, required) {
+  const missing = required.filter((v) => !env[v]);
+  if (missing.length) {
+    throw new Error(`puuduvad seaded: ${missing.join(', ')} — käivitus katkeb`);
+  }
+  return Object.fromEntries(required.map((v) => [v, env[v]]));
 }
